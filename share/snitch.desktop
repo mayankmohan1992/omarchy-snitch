@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Snitch
+GenericName=Application Firewall
+Comment=Decide which programs may connect to the network
+Comment[da]=Bestem hvilke programmer der må oprette netværksforbindelser
+Icon=snitch
+Exec=snitch
+Terminal=false
+StartupNotify=true
+StartupWMClass=snitch
+Categories=System;Security;
+Keywords=firewall;network;connections;opensnitch;privacy;security;

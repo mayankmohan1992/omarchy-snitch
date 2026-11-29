@@ -1,0 +1,20 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="Badge.qml">Badge.qml</file>
+        <file alias="TabItem.qml">TabItem.qml</file>
+        <file alias="EmptyState.qml">EmptyState.qml</file>
+        <file alias="RuleRow.qml">RuleRow.qml</file>
+        <file alias="EventRow.qml">EventRow.qml</file>
+        <file alias="StatCard.qml">StatCard.qml</file>
+        <file alias="PromptCard.qml">PromptCard.qml</file>
+        <file alias="RuleEditor.qml">RuleEditor.qml</file>
+        <file alias="ConnectionDetails.qml">ConnectionDetails.qml</file>
+        <file alias="SettingsDialog.qml">SettingsDialog.qml</file>
+        <file alias="HelpPopup.qml">HelpPopup.qml</file>
+        <file alias="Style.js">Style.js</file>
+        <file alias="snitch.svg">../share/snitch.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+    </qresource>
+</RCC>
