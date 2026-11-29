@@ -345,6 +345,30 @@ ApplicationWindow {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                visible: backend.protocolWarning !== ""
+                Layout.preferredHeight: 48
+                color: Qt.rgba(theme.colors.yellow.r, theme.colors.yellow.g, theme.colors.yellow.b, 0.14)
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 20
+                    anchors.rightMargin: 20
+                    spacing: 10
+
+                    Label {
+                        Layout.fillWidth: true
+                        text: backend.protocolWarning
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        font.pixelSize: 11
+                        color: theme.colors.yellow || theme.colors.orange || theme.accent
+                    }
+                }
+            }
+
             StackLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true

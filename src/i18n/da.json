@@ -152,6 +152,7 @@
   "Settings are kept in ~/.config/snitch.": "Indstillingerne gemmes i ~/.config/snitch.",
   "Show or hide this list": "Vis eller skjul denne liste",
   "Snitch": "Snitch",
+  "Snitch was built for OpenSnitch %1; the daemon is %2. Rebuild Snitch from the matching proto/ui.proto if rules or prompts misbehave.": "Snitch er bygget til OpenSnitch %1; dæmonen er %2. Genopbyg Snitch ud fra den matchende proto/ui.proto, hvis regler eller spørgsmål opfører sig forkert.",
   "Start": "Start",
   "Start at login": "Start ved login",
   "Stop": "Stop",

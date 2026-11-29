@@ -55,6 +55,20 @@ QString destination(const QString &host, const QString &ip) {
 // The operands the rule editor can show and change. Anything else is kept as
 // an advanced rule: it can be enabled, disabled or deleted, but not rewritten
 // into something simpler by accident.
+// The vendored proto is from OpenSnitch 1.7.2. A patch release is fine; a
+// different major/minor may have changed a field or an action.
+constexpr auto kBuiltForVersion = "1.7.2";
+constexpr int kBuiltForMajor = 1;
+constexpr int kBuiltForMinor = 7;
+
+bool compatibleDaemonVersion(const QString &version) {
+    static const QRegularExpression pattern(QStringLiteral("^v?(\\d+)\\.(\\d+)"));
+    const QRegularExpressionMatch match = pattern.match(version);
+    if (!match.hasMatch())
+        return true;
+    return match.captured(1).toInt() == kBuiltForMajor && match.captured(2).toInt() == kBuiltForMinor;
+}
+
 const QSet<QString> &editableOperands() {
     static const QSet<QString> operands{"process.path", "dest.host", "dest.ip", "dest.port", "protocol"};
     return operands;
@@ -491,9 +505,19 @@ void Backend::handlePing(const protocol::PingRequest &request) {
     next["dnsResponses"] = QVariant::fromValue<qulonglong>(stats.dns_responses());
     m_stats = next;
 
-    if (!stats.daemon_version().empty() && text(stats.daemon_version()) != m_daemonVersion) {
-        m_daemonVersion = text(stats.daemon_version());
-        emit daemonChanged();
+    const QString daemon = text(stats.daemon_version());
+    if (!daemon.isEmpty()) {
+        if (daemon != m_daemonVersion) {
+            m_daemonVersion = daemon;
+            emit daemonChanged();
+        }
+        const QString warning = compatibleDaemonVersion(daemon)
+            ? QString()
+            : tr("Snitch was built for OpenSnitch %1; the daemon is %2. Rebuild Snitch from the matching proto/ui.proto if rules or prompts misbehave.").arg(QString::fromLatin1(kBuiltForVersion), daemon);
+        if (warning != m_protocolWarning) {
+            m_protocolWarning = warning;
+            emit protocolWarningChanged();
+        }
     }
 
     const int events = stats.events_size();

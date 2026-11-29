@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Update this local copy: pull if there is a remote, build, test, install.
+# Rules live in /etc/opensnitchd and settings in ~/.config/snitch; neither is touched.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if git remote get-url origin >/dev/null 2>&1; then
+    echo "Pulling the latest source..."
+    git pull --ff-only
+else
+    echo "No git remote; building this checkout as it is."
+fi
+
+bin/test
+cmake --install build --prefix "${HOME}/.local"
+
+echo
+if pgrep -f "^${HOME}/.local/bin/snitch$" >/dev/null; then
+    echo "Installed. Snitch is still running the old binary; quit it (Q) and start it again from the launcher."
+else
+    echo "Installed. Start Snitch from the Omarchy launcher."
+fi

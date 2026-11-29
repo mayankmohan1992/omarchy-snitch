@@ -276,6 +276,27 @@ private slots:
         QCOMPARE(seen.value("dst").toString(), QString("example.com"));
         QCOMPARE(seen.value("dstPort").toInt(), 443);
         QCOMPARE(backend.stats().value("connections").toULongLong(), quint64(3));
+        QVERIFY(backend.protocolWarning().isEmpty());
+
+        // A daemon outside the vendored protocol warns instead of failing silently.
+        protocol::PingRequest future;
+        future.set_id(43);
+        future.mutable_stats()->set_daemon_version("9.9.9");
+        {
+            grpc::ClientContext context;
+            protocol::PingReply reply;
+            QVERIFY(stub->Ping(&context, future, &reply).ok());
+        }
+        QTRY_VERIFY(!backend.protocolWarning().isEmpty());
+        protocol::PingRequest current;
+        current.set_id(44);
+        current.mutable_stats()->set_daemon_version("1.7.2");
+        {
+            grpc::ClientContext context;
+            protocol::PingReply reply;
+            QVERIFY(stub->Ping(&context, current, &reply).ok());
+        }
+        QTRY_VERIFY(backend.protocolWarning().isEmpty());
 
         // The daemon asks and waits; the window decides.
         protocol::Connection connection;

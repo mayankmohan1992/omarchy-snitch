@@ -62,6 +62,7 @@ class Backend : public QObject {
     Q_PROPERTY(int promptSeconds READ promptSeconds NOTIFY promptSecondsChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(QString statusMessage READ statusMessage NOTIFY statusMessageChanged)
+    Q_PROPERTY(QString protocolWarning READ protocolWarning NOTIFY protocolWarningChanged)
     Q_PROPERTY(int promptTimeout READ promptTimeout WRITE setPromptTimeout NOTIFY settingsChanged)
     Q_PROPERTY(QString defaultAction READ defaultAction WRITE setDefaultAction NOTIFY settingsChanged)
     Q_PROPERTY(bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled NOTIFY settingsChanged)
@@ -95,6 +96,7 @@ public:
     int promptSeconds() const { return m_promptSeconds; }
     QString lastError() const { return m_lastError; }
     QString statusMessage() const { return m_statusMessage; }
+    QString protocolWarning() const { return m_protocolWarning; }
     int promptTimeout() const { return m_promptTimeout; }
     QString defaultAction() const { return m_defaultAction; }
     bool notificationsEnabled() const { return m_notificationsEnabled; }
@@ -145,6 +147,7 @@ signals:
     void promptSecondsChanged();
     void lastErrorChanged();
     void statusMessageChanged();
+    void protocolWarningChanged();
     void settingsChanged();
     // The window comes forward and tells the person a connection is waiting.
     void promptShown();
@@ -178,6 +181,7 @@ private:
     QString m_daemonVersion;
     QString m_lastError;
     QString m_statusMessage;
+    QString m_protocolWarning;
 
     QList<RuleData> m_ruleData;
     QVariantList m_rules;

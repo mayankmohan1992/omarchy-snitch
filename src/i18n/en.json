@@ -152,6 +152,7 @@
   "Settings are kept in ~/.config/snitch.": "Settings are kept in ~/.config/snitch.",
   "Show or hide this list": "Show or hide this list",
   "Snitch": "Snitch",
+  "Snitch was built for OpenSnitch %1; the daemon is %2. Rebuild Snitch from the matching proto/ui.proto if rules or prompts misbehave.": "Snitch was built for OpenSnitch %1; the daemon is %2. Rebuild Snitch from the matching proto/ui.proto if rules or prompts misbehave.",
   "Start": "Start",
   "Start at login": "Start at login",
   "Stop": "Stop",

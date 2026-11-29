@@ -161,6 +161,57 @@ appear in the list and can be managed normally.
 - Snitch's few settings live in `~/.config/snitch/snitch.conf`. Rules live in
   `/etc/opensnitchd/rules`, written by the daemon when a rule is *Always*.
 
+## Updating
+
+There are two update streams, and they are separate on purpose.
+
+**OpenSnitch itself** is the pacman package that owns the daemon, the kernel
+hooks, the systemd unit and the rules. `sudo pacman -Syu` updates it normally.
+Snitch is not involved: it reconnects to the daemon on the next poll, reads the
+daemon's current configuration, rules and socket path again, and keeps its own
+settings in `~/.config/snitch`. A daemon restart does not lose your rules;
+persistent rules are in `/etc/opensnitchd/rules`.
+
+**Snitch itself** is a local build in this directory, not a pacman package. To
+update it:
+
+```sh
+bin/update
+```
+
+That pulls if a git remote exists, builds, runs the tests, installs to
+`~/.local`, and tells you to restart the window. Your settings, autostart file,
+and the daemon's rules are untouched. Restart Snitch from the launcher (or quit
+with `Q` and start it again) to run the new binary; the old process keeps the
+old binary until then.
+
+### When OpenSnitch changes
+
+The gRPC UI protocol is vendored from OpenSnitch 1.7.2 in `proto/ui.proto` and
+generated at build time. A patch release (1.7.x) is compatible. A different
+major/minor may add or rename fields or actions; when that happens Snitch shows
+an amber warning in the window — *"Snitch was built for OpenSnitch 1.7.2; the
+daemon is X"* — rather than failing silently. To support it:
+
+```sh
+cp /path/to/new/opensnitch/proto/ui.proto proto/ui.proto
+bin/test          # regenerates the bindings; compile/test errors show what changed
+cmake --install build --prefix ~/.local
+```
+
+Then restart Snitch. The old Python UI is still installed as a fallback: stop
+Snitch, run `opensnitch-ui` directly (not from the launcher override), and the
+daemon will connect to it instead. Remove
+`~/.local/share/applications/opensnitch_ui.desktop` if you uninstall Snitch, so
+the package's own OpenSnitch entry becomes visible again.
+
+For fully automatic updates, package Snitch (omarchy-pkgs or AUR) instead of
+installing to `~/.local`; a pacman-managed build is updated by `pacman -Syu`
+like the daemon. Until then, `bin/update` is the supported path.
+
+Keep a copy of `/etc/opensnitchd` and `~/.config/snitch` before a major daemon
+upgrade. Rules are daemon-owned; Snitch never rewrites the files directly.
+
 ## License
 
 GPL-3.0-or-later, matching OpenSnitch. The vendored `proto/ui.proto` is from
