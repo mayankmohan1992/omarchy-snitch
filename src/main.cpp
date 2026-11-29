@@ -174,14 +174,12 @@ int main(int argc, char *argv[]) {
         return 0;
     }
     if (allowAll || ask) {
-        const QString path = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)
-                             + QStringLiteral("/snitch/snitch.conf");
-        QDir().mkpath(QFileInfo(path).absolutePath());
-        QSettings settings(path, QSettings::IniFormat);
+        // The same file the running window reads, so the switch survives a restart.
+        QSettings settings(QSettings::IniFormat, QSettings::UserScope, "snitch", "snitch");
         settings.setValue("promptsEnabled", !allowAll);
         settings.sync();
         if (settings.status() != QSettings::NoError) {
-            QTextStream(stderr) << "Could not write " << path << "\n";
+            QTextStream(stderr) << "Could not write " << settings.fileName() << "\n";
             return 1;
         }
         QTextStream(stdout) << (allowAll ? "Snitch will allow unmatched connections without asking.\n"
