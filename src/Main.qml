@@ -194,6 +194,13 @@ ApplicationWindow {
                         Layout.alignment: Qt.AlignVCenter
                     }
 
+                    Badge {
+                        visible: backend.connected && !backend.promptsEnabled
+                        text: qsTr("Auto-allow")
+                        tint: theme.colors.yellow || theme.accent
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
                     Rectangle {
                         Layout.preferredWidth: 8
                         Layout.preferredHeight: 8
@@ -713,7 +720,8 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         text: backend.lastError !== "" ? backend.lastError
                               : backend.statusMessage !== "" ? backend.statusMessage
-                              : backend.connected ? qsTr("Asking before new connections go out.")
+                              : backend.connected ? (backend.promptsEnabled ? qsTr("Asking before new connections go out.")
+                                                                            : qsTr("Allowing unmatched connections without asking."))
                               : backend.listening ? qsTr("Listening on %1.").arg(backend.socketAddress)
                               : qsTr("Not intercepting.")
                         font.pixelSize: 11

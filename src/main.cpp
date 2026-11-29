@@ -7,6 +7,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QTextStream>
 #include <QKeySequence>
 #include <QLocalServer>
@@ -31,6 +33,8 @@ void printHelp() {
            "  --background  Start intercepting with the window hidden (used at login)\n"
            "  --demo        Show sample rules and connections without opening a socket\n"
            "  --prompt      With --demo, also show the connection prompt\n"
+           "  --allow-all   Allow unmatched connections without asking (saved for next launch)\n"
+           "  --ask         Ask before unmatched connections again\n"
            "  --status      Print the daemon socket and the rules on disk, no window\n"
            "  --json        With --status, print JSON\n"
            "  --help        Show this help\n"
@@ -109,6 +113,8 @@ int main(int argc, char *argv[]) {
     bool status = false;
     bool json = false;
     bool background = false;
+    bool allowAll = false;
+    bool ask = false;
     for (int i = 1; i < argc; ++i) {
         const QString argument = QString::fromLocal8Bit(argv[i]);
         if (argument == "--help" || argument == "-h") {
@@ -129,9 +135,28 @@ int main(int argc, char *argv[]) {
             json = true;
         if (argument == "--background")
             background = true;
+        if (argument == "--allow-all")
+            allowAll = true;
+        if (argument == "--ask")
+            ask = true;
     }
     if (status)
         return printStatus(json);
+    if (allowAll || ask) {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)
+                             + QStringLiteral("/snitch/snitch.conf");
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QSettings settings(path, QSettings::IniFormat);
+        settings.setValue("promptsEnabled", !allowAll);
+        settings.sync();
+        if (settings.status() != QSettings::NoError) {
+            QTextStream(stderr) << "Could not write " << path << "\n";
+            return 1;
+        }
+        QTextStream(stdout) << (allowAll ? "Snitch will allow unmatched connections without asking.\n"
+                                         : "Snitch will ask before unmatched connections.\n");
+        return 0;
+    }
 
     QGuiApplication app(argc, argv);
     app.setApplicationName("snitch");

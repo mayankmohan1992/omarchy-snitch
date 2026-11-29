@@ -301,6 +301,27 @@ private slots:
         QCOMPARE(QString::fromStdString(verdict.operator_().operand()), QString("process.path"));
         QTRY_COMPARE(backend.ruleCount(), 2);
 
+        // With prompts off, an AskRule is answered at once with allow-once and
+        // no card is shown; this is what default_timeout=0 did in the old UI.
+        backend.setPromptsEnabled(false);
+        protocol::Rule autoVerdict;
+        grpc::Status autoStatus;
+        std::atomic<bool> autoDone{false};
+        std::thread autoAsker([&] {
+            grpc::ClientContext context;
+            context.set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
+            autoStatus = stub->AskRule(&context, connection, &autoVerdict);
+            autoDone = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(autoDone.load(), 3000);
+        autoAsker.join();
+        QVERIFY(autoStatus.ok());
+        QCOMPARE(QString::fromStdString(autoVerdict.action()), QString("allow"));
+        QCOMPARE(QString::fromStdString(autoVerdict.duration()), QString("once"));
+        QVERIFY(!backend.promptActive());
+        QCOMPARE(backend.ruleCount(), 2);
+        backend.setPromptsEnabled(true);
+
         // Rule changes travel out on the notification stream.
         grpc::ClientContext noteContext;
         auto notes = stub->Notifications(&noteContext);

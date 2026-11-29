@@ -66,6 +66,7 @@ class Backend : public QObject {
     Q_PROPERTY(QString defaultAction READ defaultAction WRITE setDefaultAction NOTIFY settingsChanged)
     Q_PROPERTY(bool notificationsEnabled READ notificationsEnabled WRITE setNotificationsEnabled NOTIFY settingsChanged)
     Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY settingsChanged)
+    Q_PROPERTY(bool promptsEnabled READ promptsEnabled WRITE setPromptsEnabled NOTIFY settingsChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -98,6 +99,7 @@ public:
     QString defaultAction() const { return m_defaultAction; }
     bool notificationsEnabled() const { return m_notificationsEnabled; }
     bool startAtLogin() const { return m_startAtLogin; }
+    bool promptsEnabled() const { return m_promptsEnabled; }
 
     // The app's settings are read once, in the constructor; the test
     // constructor takes its own socket and leaves the user's alone.
@@ -125,6 +127,7 @@ public:
     void setDefaultAction(const QString &action);
     void setNotificationsEnabled(bool enabled);
     void setStartAtLogin(bool enabled);
+    void setPromptsEnabled(bool enabled);
 
 signals:
     void listeningChanged();
@@ -197,6 +200,7 @@ private:
     QString m_defaultAction = "allow";
     bool m_notificationsEnabled = true;
     bool m_startAtLogin = false;
+    bool m_promptsEnabled = true;
     bool m_useUserSettings = true;
     int m_nextNotificationId = 1;
 };

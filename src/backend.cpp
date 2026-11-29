@@ -233,6 +233,7 @@ Backend::Backend(const QString &socketOverride, QObject *parent)
         m_defaultAction = m_settings.value("defaultAction", "allow").toString() == "deny" ? "deny" : "allow";
         m_notificationsEnabled = m_settings.value("notifications", true).toBool();
         m_startAtLogin = QFile::exists(autostartPath());
+        m_promptsEnabled = m_settings.value("promptsEnabled", true).toBool();
         m_socketAddress = daemonSocketAddress();
     } else {
         m_socketAddress = socketOverride;
@@ -577,6 +578,29 @@ void Backend::handleAsk(std::uint64_t id, const protocol::Connection &connection
             list << text(arg);
         return list;
     }();
+    const QString processPath = text(connection.process_path());
+    const QString process = processName(processPath, args);
+    const QString host = destination(text(connection.dst_host()), text(connection.dst_ip()));
+
+    // The same behaviour the old UI got from default_timeout=0: answer yes
+    // immediately, without a dialog and without saving a rule.
+    if (!m_promptsEnabled) {
+        protocol::Rule rule;
+        rule.set_name("snitch-auto");
+        rule.set_created(QDateTime::currentSecsSinceEpoch());
+        rule.set_enabled(true);
+        rule.set_action("allow");
+        rule.set_duration("once");
+        auto *op = rule.mutable_operator_();
+        op->set_type("simple");
+        op->set_operand(processPath.isEmpty() ? "true" : "process.path");
+        op->set_data(processPath.toStdString());
+        op->set_sensitive(false);
+        m_server->answer(id, rule);
+        setStatus(tr("Allowed %1 to %2:%3 without asking.").arg(process, host).arg(connection.dst_port()));
+        return;
+    }
+
     QVariantMap checksums;
     for (const auto &entry : connection.process_checksums())
         checksums[text(entry.first)] = text(entry.second);
@@ -590,9 +614,9 @@ void Backend::handleAsk(std::uint64_t id, const protocol::Connection &connection
 
     PendingPrompt prompt;
     prompt.id = id;
-    prompt.processPath = text(connection.process_path());
+    prompt.processPath = processPath;
     prompt.info["id"] = QVariant::fromValue<qulonglong>(id);
-    prompt.info["process"] = processName(prompt.processPath, args);
+    prompt.info["process"] = process;
     prompt.info["path"] = prompt.processPath;
     prompt.info["args"] = args;
     prompt.info["cmdline"] = args.join(' ');
@@ -603,7 +627,7 @@ void Backend::handleAsk(std::uint64_t id, const protocol::Connection &connection
     prompt.info["srcPort"] = connection.src_port();
     prompt.info["dstHost"] = text(connection.dst_host());
     prompt.info["dstIp"] = text(connection.dst_ip());
-    prompt.info["dst"] = destination(text(connection.dst_host()), text(connection.dst_ip()));
+    prompt.info["dst"] = host;
     prompt.info["dstPort"] = connection.dst_port();
     prompt.info["protocol"] = text(connection.protocol()).toUpper();
     prompt.info["checksums"] = checksums;
@@ -1015,6 +1039,25 @@ void Backend::setNotificationsEnabled(bool enabled) {
     if (m_useUserSettings)
         m_settings.setValue("notifications", m_notificationsEnabled);
     emit settingsChanged();
+}
+
+void Backend::setPromptsEnabled(bool enabled) {
+    if (enabled == m_promptsEnabled)
+        return;
+    m_promptsEnabled = enabled;
+    if (m_useUserSettings)
+        m_settings.setValue("promptsEnabled", m_promptsEnabled);
+    emit settingsChanged();
+
+    if (!enabled) {
+        // Everything already waiting is allowed rather than left to time out.
+        m_prompts.clear();
+        while (!m_prompt.isEmpty())
+            answerPrompt("allow", "once");
+        setStatus(tr("Allowing unmatched connections without asking."));
+    } else {
+        setStatus(tr("Asking before unmatched connections go out."));
+    }
 }
 
 void Backend::setStartAtLogin(bool enabled) {

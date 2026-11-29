@@ -135,13 +135,36 @@ Dialog {
                 rowSpacing: 6
 
                 Label {
+                    text: qsTr("Ask before new connections")
+                    font.pixelSize: 12
+                    color: theme.foreground
+                }
+                Switch {
+                    id: askSwitch
+                    Material.accent: theme.accent
+                    Material.roundedScale: theme.radius
+                    onToggled: backend.promptsEnabled = checked
+                }
+
+                Label {
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                    text: qsTr("When off, unmatched connections are allowed immediately. Saved deny rules still apply.")
+                    wrapMode: Text.Wrap
+                    font.pixelSize: 10
+                    color: theme.colors.muted || theme.foreground
+                }
+
+                Label {
                     text: qsTr("When a prompt times out")
                     font.pixelSize: 12
                     color: theme.foreground
+                    enabled: askSwitch.checked
                 }
                 ComboBox {
                     id: actionCombo
                     Layout.fillWidth: true
+                    enabled: askSwitch.checked
                     model: [qsTr("Allow the connection"), qsTr("Deny the connection")]
                     Material.roundedScale: theme.radius
                     onActivated: backend.defaultAction = currentIndex === 1 ? "deny" : "allow"
@@ -151,10 +174,12 @@ Dialog {
                     text: qsTr("Prompt timeout")
                     font.pixelSize: 12
                     color: theme.foreground
+                    enabled: askSwitch.checked
                 }
                 ComboBox {
                     id: timeoutCombo
                     Layout.fillWidth: true
+                    enabled: askSwitch.checked
                     model: settings.timeouts.map(function (value) { return qsTr("%1 seconds").arg(value) })
                     Material.roundedScale: theme.radius
                     onActivated: backend.promptTimeout = settings.timeouts[currentIndex]
@@ -270,5 +295,6 @@ Dialog {
         timeoutCombo.currentIndex = index >= 0 ? index : 1
         notificationSwitch.checked = backend.notificationsEnabled
         loginSwitch.checked = backend.startAtLogin
+        askSwitch.checked = backend.promptsEnabled
     }
 }
