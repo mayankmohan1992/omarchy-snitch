@@ -317,9 +317,10 @@ private slots:
         autoAsker.join();
         QVERIFY(autoStatus.ok());
         QCOMPARE(QString::fromStdString(autoVerdict.action()), QString("allow"));
-        QCOMPARE(QString::fromStdString(autoVerdict.duration()), QString("once"));
+        QCOMPARE(QString::fromStdString(autoVerdict.duration()), QString("until restart"));
         QVERIFY(!backend.promptActive());
-        QCOMPARE(backend.ruleCount(), 2);
+        QCOMPARE(backend.ruleCount(), 3);
+        QCOMPARE(backend.rules().last().toMap().value("name").toString(), QString("allow-curl"));
         backend.setPromptsEnabled(true);
 
         // Rule changes travel out on the notification stream.

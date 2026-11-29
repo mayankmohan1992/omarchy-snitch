@@ -585,18 +585,32 @@ void Backend::handleAsk(std::uint64_t id, const protocol::Connection &connection
     // The same behaviour the old UI got from default_timeout=0: answer yes
     // immediately, without a dialog and without saving a rule.
     if (!m_promptsEnabled) {
+        // The old UI's zero timeout kept the default action ("allow") and its
+        // default duration ("until restart"): one silent rule per app, kept in
+        // memory for the session, so later connections do not even ask.
+        const bool kept = !processPath.isEmpty();
+        QString base = slug(process);
+        if (base.isEmpty())
+            base = QStringLiteral("app");
         protocol::Rule rule;
-        rule.set_name("snitch-auto");
+        rule.set_name((kept ? uniqueRuleName(QStringLiteral("allow-%1").arg(base))
+                            : QStringLiteral("snitch-auto")).toStdString());
         rule.set_created(QDateTime::currentSecsSinceEpoch());
         rule.set_enabled(true);
         rule.set_action("allow");
-        rule.set_duration("once");
+        rule.set_duration(kept ? "until restart" : "once");
         auto *op = rule.mutable_operator_();
         op->set_type("simple");
-        op->set_operand(processPath.isEmpty() ? "true" : "process.path");
+        op->set_operand(kept ? "process.path" : "true");
         op->set_data(processPath.toStdString());
         op->set_sensitive(false);
         m_server->answer(id, rule);
+        if (kept) {
+            m_ruleData.append(fromProtocol(rule));
+            rebuildRules();
+            m_stats["rules"] = m_ruleData.size();
+            emit statsChanged();
+        }
         setStatus(tr("Allowed %1 to %2:%3 without asking.").arg(process, host).arg(connection.dst_port()));
         return;
     }

@@ -142,9 +142,11 @@ appear in the list and can be managed normally.
   `opensnitchd` applies its saved rules without asking.
 - **Settings → Prompts → Ask before new connections** is the switch for the
   whole prompt flow. Turn it off and unmatched connections are allowed
-  immediately, without a card or a saved rule — the same behaviour the old
-  Python UI had with its popup timeout set to zero. Saved deny rules still
-  apply, and the header shows an **Auto-allow** badge while it is off.
+  immediately, without a card; the first connection from each app adds an
+  in-memory allow rule for the session (never written to disk), so later
+  connections from that app match it. That is the same behaviour the old Python
+  UI had with its popup timeout set to zero. Saved deny rules still apply, and
+  the header shows an **Auto-allow** badge while it is off.
   `snitch --allow-all` and `snitch --ask` set it from the command line.
 - **When a prompt times out** chooses the action and timeout used while asking
   is on. The default is to allow after 20 seconds, which keeps a desktop online
