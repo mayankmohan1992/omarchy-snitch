@@ -330,6 +330,9 @@ void Backend::start() {
         setStatus(tr("Demo mode does not intercept."));
         return;
     }
+    // The daemon's configuration may have changed since the last connect.
+    if (m_useUserSettings)
+        m_socketAddress = daemonSocketAddress();
     if (m_socketAddress.isEmpty())
         m_socketAddress = daemonSocketAddress();
     listen(m_socketAddress);
