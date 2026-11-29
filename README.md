@@ -82,6 +82,8 @@ To see the window without touching the daemon or the network:
 snitch --demo            # sample rules and connections
 snitch --demo --prompt   # and the connection card
 snitch --background      # start intercepting with the window hidden
+snitch --allow-all       # stop asking; allow unmatched connections (saved)
+snitch --ask             # ask before unmatched connections again
 ```
 
 Agents and shell checks can read the daemon's side without a display:
@@ -138,9 +140,15 @@ appear in the list and can be managed normally.
 
 - **Intercept** in the header starts and stops the UI service. When it is off,
   `opensnitchd` applies its saved rules without asking.
-- **Settings → Prompts** chooses the action and timeout used when a prompt is
-  not answered. The default is to allow after 20 seconds, which keeps a desktop
-  online if you step away; choose *Deny* for a stricter firewall.
+- **Settings → Prompts → Ask before new connections** is the switch for the
+  whole prompt flow. Turn it off and unmatched connections are allowed
+  immediately, without a card or a saved rule — the same behaviour the old
+  Python UI had with its popup timeout set to zero. Saved deny rules still
+  apply, and the header shows an **Auto-allow** badge while it is off.
+  `snitch --allow-all` and `snitch --ask` set it from the command line.
+- **When a prompt times out** chooses the action and timeout used while asking
+  is on. The default is to allow after 20 seconds, which keeps a desktop online
+  if you step away; choose *Deny* for a stricter firewall.
 - **Start at login** writes `~/.config/autostart/snitch.desktop`, so Snitch is
   already listening when the session starts. It starts hidden; the first
   prompt brings it forward.
