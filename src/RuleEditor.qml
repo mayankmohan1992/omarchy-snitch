@@ -83,6 +83,7 @@ Dialog {
             return
         }
         const data = {
+            "editing": editor.rule !== null,
             "name": editor.rule ? editor.rule.name : nameField.text.trim(),
             "description": descriptionField.text.trim(),
             "action": editor.actions[actionCombo.currentIndex],

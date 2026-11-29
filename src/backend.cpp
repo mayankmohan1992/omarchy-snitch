@@ -745,7 +745,12 @@ QString Backend::saveRule(const QVariantMap &rule) {
         duration = "until restart";
 
     QString name = rule.value("name").toString().trimmed();
-    RuleData *existing = name.isEmpty() ? nullptr : findRule(name);
+    const bool editing = rule.value("editing").toBool();
+    RuleData *existing = editing && !name.isEmpty() ? findRule(name) : nullptr;
+    if (editing && !existing)
+        return tr("That rule is no longer in the list. Reconnect to refresh it.");
+    if (!editing && !name.isEmpty() && findRule(name))
+        return tr("A rule named %1 already exists.").arg(name);
     if (name.isEmpty()) {
         QString base = slug(processPath.isEmpty() ? destHost : baseName(processPath));
         if (base.isEmpty())
