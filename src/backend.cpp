@@ -55,18 +55,22 @@ QString destination(const QString &host, const QString &ip) {
 // The operands the rule editor can show and change. Anything else is kept as
 // an advanced rule: it can be enabled, disabled or deleted, but not rewritten
 // into something simpler by accident.
-// The vendored proto is from OpenSnitch 1.7.2. A patch release is fine; a
-// different major/minor may have changed a field or an action.
-constexpr auto kBuiltForVersion = "1.7.2";
+// The vendored proto is from OpenSnitch 1.8.0 and is byte-identical to 1.7.2
+// and the current 1.9.0 master. A known minor is fine; anything else may have
+// changed a field or an action.
+constexpr auto kBuiltForVersion = "1.8.0";
 constexpr int kBuiltForMajor = 1;
-constexpr int kBuiltForMinor = 7;
+constexpr int kBuiltForMinorMin = 7;
+constexpr int kBuiltForMinorMax = 9;
 
 bool compatibleDaemonVersion(const QString &version) {
     static const QRegularExpression pattern(QStringLiteral("^v?(\\d+)\\.(\\d+)"));
     const QRegularExpressionMatch match = pattern.match(version);
     if (!match.hasMatch())
         return true;
-    return match.captured(1).toInt() == kBuiltForMajor && match.captured(2).toInt() == kBuiltForMinor;
+    const int minor = match.captured(2).toInt();
+    return match.captured(1).toInt() == kBuiltForMajor
+           && minor >= kBuiltForMinorMin && minor <= kBuiltForMinorMax;
 }
 
 const QSet<QString> &editableOperands() {
@@ -920,7 +924,7 @@ void Backend::loadDemo(bool withPrompt) {
     m_streamOpen = true;
     m_listening = true;
     m_daemonName = QStringLiteral("omarchy");
-    m_daemonVersion = QStringLiteral("1.7.2");
+    m_daemonVersion = QStringLiteral("1.8.0");
     m_firewallRunning = true;
     m_daemonConfig = QVariantMap{
         {"defaultAction", "allow"}, {"interceptUnknown", false}, {"firewall", "nftables"},

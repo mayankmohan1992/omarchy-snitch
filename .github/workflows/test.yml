@@ -31,7 +31,7 @@ jobs:
             deps=("${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}")
             pacman -S --noconfirm --needed base-devel cmake dbus "${deps[@]%%[<>=]*}"
           else
-            pacman -S --noconfirm --needed base-devel cmake dbus qt6-base qt6-declarative qt6-svg grpc protobuf
+            pacman -S --noconfirm --needed base-devel cmake dbus qt6-base qt6-declarative qt6-svg grpc protobuf ttf-dejavu
           fi
 
       - name: Set up a user and a locale like a desktop's

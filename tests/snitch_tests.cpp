@@ -183,7 +183,7 @@ private slots:
         QCOMPARE(backend.eventCount(), 8);
         QVERIFY(backend.connected());
         QVERIFY(backend.listening());
-        QCOMPARE(backend.daemonVersion(), QString("1.7.2"));
+        QCOMPARE(backend.daemonVersion(), QString("1.8.0"));
         QVERIFY(!backend.promptActive());
         QCOMPARE(backend.events().first().toMap().value("process").toString(), QString("firefox"));
     }

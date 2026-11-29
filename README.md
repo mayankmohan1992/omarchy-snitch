@@ -65,7 +65,7 @@ sudo pacman -S opensnitch grpc cmake qt6-base qt6-declarative qt6-svg
 Build, test and install it for your user:
 
 ```sh
-git clone <this repository> snitch
+git clone https://github.com/mayankmohan1992/omarchy-snitch snitch
 cd snitch
 bin/test
 cmake --install build --prefix ~/.local
@@ -104,7 +104,7 @@ socket. Snitch says so instead of stealing it. Quit the Python UI first.
 
 OpenSnitch turns the usual client/server picture around: the **UI is the gRPC
 server** and `opensnitchd` connects to it. Snitch implements the `protocol.UI`
-service from OpenSnitch 1.7.2:
+service from OpenSnitch 1.8.0 (the protocol is byte-identical in 1.7.2 and the current 1.9.0 master):
 
 - `Subscribe` receives the daemon's configuration and loaded rules.
 - `Ping` arrives once a second with the daemon's counters and the connections
@@ -187,10 +187,10 @@ old binary until then.
 
 ### When OpenSnitch changes
 
-The gRPC UI protocol is vendored from OpenSnitch 1.7.2 in `proto/ui.proto` and
+The gRPC UI protocol is vendored from OpenSnitch 1.8.0 in `proto/ui.proto` (byte-identical to 1.7.2 and 1.9.0 master) and
 generated at build time. A patch release (1.7.x) is compatible. A different
 major/minor may add or rename fields or actions; when that happens Snitch shows
-an amber warning in the window — *"Snitch was built for OpenSnitch 1.7.2; the
+an amber warning in the window — *"Snitch was built for OpenSnitch 1.8.0; the
 daemon is X"* — rather than failing silently. To support it:
 
 ```sh
