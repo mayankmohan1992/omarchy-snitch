@@ -35,6 +35,8 @@ void printHelp() {
            "  --prompt      With --demo, also show the connection prompt\n"
            "  --allow-all   Allow unmatched connections without asking (saved for next launch)\n"
            "  --ask         Ask before unmatched connections again\n"
+           "  --dump-rules  Print the rules the running window holds, as JSON\n"
+           "  --dump-events Print the connections the running window has seen, as JSON\n"
            "  --status      Print the daemon socket and the rules on disk, no window\n"
            "  --json        With --status, print JSON\n"
            "  --help        Show this help\n"
@@ -115,6 +117,8 @@ int main(int argc, char *argv[]) {
     bool background = false;
     bool allowAll = false;
     bool ask = false;
+    bool dumpRules = false;
+    bool dumpEvents = false;
     for (int i = 1; i < argc; ++i) {
         const QString argument = QString::fromLocal8Bit(argv[i]);
         if (argument == "--help" || argument == "-h") {
@@ -139,9 +143,36 @@ int main(int argc, char *argv[]) {
             allowAll = true;
         if (argument == "--ask")
             ask = true;
+        if (argument == "--dump-rules")
+            dumpRules = true;
+        if (argument == "--dump-events")
+            dumpEvents = true;
     }
     if (status)
         return printStatus(json);
+    if (dumpRules || dumpEvents) {
+        QLocalSocket socket;
+        socket.connectToServer("snitch-instance");
+        if (!socket.waitForConnected(500)) {
+            QTextStream(stderr) << "Snitch is not running.\n";
+            return 1;
+        }
+        socket.write(dumpRules ? "rules\n" : "events\n");
+        socket.flush();
+        QByteArray data;
+        while (socket.state() == QLocalSocket::ConnectedState) {
+            if (!socket.waitForReadyRead(1500))
+                break;
+            data += socket.readAll();
+        }
+        data += socket.readAll();
+        if (data.isEmpty()) {
+            QTextStream(stderr) << "The running Snitch did not answer. Restart it to pick up this command.\n";
+            return 1;
+        }
+        QTextStream(stdout) << data;
+        return 0;
+    }
     if (allowAll || ask) {
         const QString path = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)
                              + QStringLiteral("/snitch/snitch.conf");
@@ -203,20 +234,41 @@ int main(int argc, char *argv[]) {
             return 0;
         }
 
-        QLocalServer instance;
-        if (instance.listen("snitch-instance")) {
-            QObject::connect(&instance, &QLocalServer::newConnection, &app, [&instance, window] {
-                while (QLocalSocket *connection = instance.nextPendingConnection())
-                    connection->deleteLater();
-                if (window) {
-                    window->show();
-                    window->raise();
-                    window->requestActivate();
+        // Child of the application: a stack server would close its socket as
+        // soon as this block ends. A killed instance leaves the socket file
+        // behind, so clear it first; the probe above proved nobody answers.
+        auto *instance = new QLocalServer(&app);
+        QLocalServer::removeServer("snitch-instance");
+        if (instance->listen("snitch-instance")) {
+            QObject::connect(instance, &QLocalServer::newConnection, &app, [instance, window, &backend] {
+                while (QLocalSocket *connection = instance->nextPendingConnection()) {
+                    QObject::connect(connection, &QLocalSocket::readyRead, connection,
+                                     [connection, window, &backend] {
+                        const QByteArray request = connection->readAll().trimmed();
+                        if (request == "rules" || request == "events") {
+                            QJsonArray array;
+                            const QVariantList list = request == "rules" ? backend.rules() : backend.events();
+                            for (const QVariant &value : list)
+                                array.append(QJsonObject::fromVariantMap(value.toMap()));
+                            connection->write(QJsonDocument(array).toJson(QJsonDocument::Indented));
+                            connection->flush();
+                            connection->disconnectFromServer();
+                            connection->deleteLater();
+                            return;
+                        }
+                        connection->disconnectFromServer();
+                        connection->deleteLater();
+                        if (window) {
+                            window->show();
+                            window->raise();
+                            window->requestActivate();
+                        }
+                    });
                 }
             });
         } else {
             qWarning("snitch: could not listen for a second launch: %s",
-                     qPrintable(instance.errorString()));
+                     qPrintable(instance->errorString()));
         }
 
         backend.start();

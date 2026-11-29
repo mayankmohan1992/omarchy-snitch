@@ -84,6 +84,8 @@ snitch --demo --prompt   # and the connection card
 snitch --background      # start intercepting with the window hidden
 snitch --allow-all       # stop asking; allow unmatched connections (saved)
 snitch --ask             # ask before unmatched connections again
+snitch --dump-rules      # the live rules the running window holds, as JSON
+snitch --dump-events     # the connections the running window has seen, as JSON
 ```
 
 Agents and shell checks can read the daemon's side without a display:
