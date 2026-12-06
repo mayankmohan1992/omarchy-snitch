@@ -66,10 +66,8 @@ ApplicationWindow {
     }
 
     function quit() {
-        if (backend.listening || backend.connected) {
-            quitDialog.open()
-            return
-        }
+        // Snitch is a management window, not a resident daemon.  Closing it
+        // must end the UI only; opensnitchd keeps running with its rules.
         Qt.quit()
     }
 
@@ -102,7 +100,7 @@ ApplicationWindow {
     Shortcut { sequence: "Return"; enabled: !win.typing; onActivated: win.openSelection() }
     Shortcut { sequence: "/"; enabled: !win.typing; onActivated: { search.forceActiveFocus(); search.selectAll() } }
     Shortcut { sequence: "Ctrl+,"; enabled: !win.typing; onActivated: settingsDialog.open() }
-    Shortcut { sequence: "Ctrl+W"; enabled: !win.textEntry && !backend.promptActive; onActivated: win.hide() }
+    Shortcut { sequence: "Ctrl+W"; enabled: !win.textEntry && !backend.promptActive; onActivated: win.close() }
 
     // The prompt owns the keyboard while it is up; a typed A must not both
     // answer it and land in a dialog behind it.
@@ -114,10 +112,11 @@ ApplicationWindow {
     Shortcut { sequence: "Shift+D"; enabled: backend.promptActive && !win.textEntry; onActivated: backend.answerPrompt("deny", "always") }
 
     onClosing: function (close) {
-        if (backend.listening || backend.connected) {
-            close.accepted = false
-            quitDialog.open()
-        }
+        // Closing the window quits Snitch.  opensnitchd is a separate system
+        // service and keeps enforcing its rules without the UI.
+        close.accepted = true
+        backend.stop()
+        Qt.quit()
     }
 
     Connections {

@@ -32,10 +32,10 @@ your rules.
   from `colors.toml`; Hyprland's corner rounding; the language picked under
   Setup → Region → Language; keyboard-first throughout; no tray and no
   polling.
-- **A background firewall window.** `Ctrl+W` hides it while it keeps
-  intercepting. Launch Snitch again from the app launcher to bring it back.
-  A prompt brings it forward and posts a desktop notification if it was behind
-  something.
+- **A management window, not a resident daemon.** Closing the window (or
+  `Ctrl+W`) quits Snitch only; `opensnitchd` stays running and keeps applying
+  its rules. Start Snitch from the app launcher when you want to inspect or
+  edit them.
 
 ## Keyboard
 
@@ -49,10 +49,10 @@ your rules.
 | `A` / `D` | Allow / deny the waiting connection |
 | `Shift` + `A` / `D` | Always allow / always deny this app |
 | `Enter` / `Esc` | Allow once / deny once |
-| `Ctrl+W` | Hide the window, keep intercepting |
+| `Ctrl+W` | Close the window (quits Snitch) |
 | `Ctrl+,` | Settings |
 | `?` | Every shortcut |
-| `Q` | Quit (asks first while intercepting) |
+| `Q` | Quit Snitch |
 
 ## Install
 
@@ -81,7 +81,7 @@ To see the window without touching the daemon or the network:
 ```sh
 snitch --demo            # sample rules and connections
 snitch --demo --prompt   # and the connection card
-snitch --background      # start intercepting with the window hidden
+snitch --background      # start with the window hidden (debug only)
 snitch --allow-all       # stop asking; allow unmatched connections (saved)
 snitch --ask             # ask before unmatched connections again
 snitch --dump-rules      # the live rules the running window holds, as JSON
